@@ -1,0 +1,55 @@
+# Case aggregation configuration v1
+# This file controls quote-to-case aggregation
+
+aggregation:
+  # Aggregation methods
+  methods:
+    - "mean"
+    - "median"
+    - "max"
+    - "min"
+    - "q90"
+    - "q95"
+
+  # Feature types to aggregate
+  feature_types:
+    - "interpretable"
+    - "embeddings"
+    - "probabilities"
+
+  # Case-level features
+  case_features:
+    - "quote_count"
+    - "avg_quote_length"
+    - "temporal_span"
+    - "court_diversity"
+
+processing:
+  # Batch processing
+  batch_size: 1000
+  max_workers: 4
+
+  # Quality thresholds
+  min_quotes_per_case: 1
+  max_quotes_per_case: 1000
+
+  # Outlier handling
+  outlier_detection: true
+  outlier_method: "iqr"
+  outlier_threshold: 1.5
+
+output:
+  # Output format
+  format: "jsonl"
+  include_metadata: true
+  include_confidence: true
+
+  # Version info
+  version: "v1"
+  schema_version: "1.0"
+
+validation:
+  # Quality checks
+  require_case_id: true
+  validate_aggregations: true
+  check_consistency: true

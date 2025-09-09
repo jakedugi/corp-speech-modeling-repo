@@ -1,0 +1,61 @@
+# Temporal cross-validation configuration
+# This file controls temporal CV splits and evaluation
+
+cv:
+  # Temporal splitting strategy
+  method: "rolling_origin"
+  n_splits: 5
+  test_size_months: 6
+  gap_months: 1
+  expand_train: true
+
+  # Date column and format
+  date_column: "decision_date"
+  date_format: "%Y-%m-%d"
+
+  # Leakage prevention
+  leakage_checks:
+    enabled: true
+    court_leakage_threshold: 0.05
+    speaker_leakage_threshold: 0.05
+    temporal_order_check: true
+
+evaluation:
+  # Metrics to compute
+  metrics:
+    - "auc"
+    - "precision"
+    - "recall"
+    - "f1"
+    - "mcc"
+    - "ece"
+    - "brier_score"
+
+  # Confidence intervals
+  confidence_intervals: true
+  ci_method: "bootstrap"
+  n_bootstrap: 1000
+
+  # Calibration
+  calibration:
+    enabled: true
+    method: "isotonic"
+
+output:
+  # Output format
+  format: "json"
+  include_predictions: true
+  include_probabilities: true
+  include_feature_importance: false
+
+  # Model artifacts
+  save_models: true
+  model_format: "joblib"
+  artifact_dir: "runs/{run_name}/artifacts"
+
+reporting:
+  # Report generation
+  generate_report: true
+  report_format: "markdown"
+  include_plots: true
+  plot_format: "png"

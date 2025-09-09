@@ -1,0 +1,72 @@
+# Default pipeline configuration for corpus orchestrator
+
+modules:
+  corpus_api:
+    version: "latest"
+    config:
+      timeout: 30
+      retry_attempts: 3
+
+  corpus_cleaner:
+    version: "latest"
+    config:
+      normalization_rules:
+        - "unicode_normalization"
+        - "whitespace_cleanup"
+        - "hyphenation_fixes"
+
+  corpus_extractors:
+    version: "latest"
+    config:
+      quote_detection_threshold: 0.7
+      outcome_extraction_mode: "comprehensive"
+
+  corpus_features:
+    version: "latest"
+    config:
+      default_version: "v1"
+      batch_size: 128
+
+  corpus_aggregator:
+    version: "latest"
+    config:
+      aggregation_thresholds: ["token_2500", "token_half"]
+      feature_config: "all"
+
+  corpus_temporal_cv:
+    version: "latest"
+    config:
+      k_folds: 5
+      random_seed: 42
+      evaluation_metrics: ["auc", "mcc", "precision", "recall"]
+
+pipeline:
+  input_dir: "data/raw"
+  output_dir: "data/processed"
+  temp_dir: "data/temp"
+  log_level: "INFO"
+
+  stages:
+    - name: "data_collection"
+      module: "corpus_api"
+      enabled: true
+
+    - name: "text_cleaning"
+      module: "corpus_cleaner"
+      enabled: true
+
+    - name: "extraction"
+      module: "corpus_extractors"
+      enabled: true
+
+    - name: "feature_engineering"
+      module: "corpus_features"
+      enabled: true
+
+    - name: "aggregation"
+      module: "corpus_aggregator"
+      enabled: true
+
+    - name: "evaluation"
+      module: "corpus_temporal_cv"
+      enabled: true

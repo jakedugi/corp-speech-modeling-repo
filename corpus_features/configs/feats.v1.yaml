@@ -1,0 +1,84 @@
+# Feature extraction configuration v1 (function-based)
+# This file controls the original feature extraction pipeline
+
+version: "v1"
+name: "function_based_features"
+
+extractors:
+  # Lexical features
+  lexical:
+    enabled: true
+    features:
+      - word_count
+      - char_count
+      - avg_word_length
+      - sentence_count
+      - punctuation_ratio
+
+  # Sentiment features
+  sentiment:
+    enabled: true
+    model: "vader"  # Options: vader, textblob, transformers
+    features:
+      - compound_score
+      - positive_score
+      - negative_score
+      - neutral_score
+
+  # Readability features
+  readability:
+    enabled: true
+    metrics:
+      - flesch_reading_ease
+      - smog_index
+      - coleman_liau_index
+      - automated_readability_index
+
+  # Legal-specific features
+  legal:
+    enabled: true
+    patterns:
+      - citation_count
+      - case_reference_count
+      - statute_reference_count
+      - monetary_amount_count
+
+  # Structural features
+  structural:
+    enabled: true
+    features:
+      - quote_position_ratio
+      - context_length_ratio
+      - speaker_title_present
+
+processing:
+  # Normalization
+  normalize: true
+  lowercase: true
+  remove_punctuation: false
+
+  # Filtering
+  min_quote_length: 10
+  max_quote_length: 1000
+  remove_duplicates: true
+
+  # Performance
+  batch_size: 100
+  use_multiprocessing: true
+  max_workers: 4
+
+output:
+  # Output format
+  format: "jsonl"
+  include_metadata: true
+  include_confidence: true
+
+  # Feature versioning
+  version: "v1"
+  schema_version: "1.0"
+
+validation:
+  # Quality checks
+  require_non_null: true
+  check_ranges: true
+  validate_schema: true

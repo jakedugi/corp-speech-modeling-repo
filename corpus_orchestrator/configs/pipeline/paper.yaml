@@ -1,0 +1,104 @@
+# Paper reproduction pipeline configuration
+
+modules:
+  corpus_api:
+    version: "v1.2.3"
+    config:
+      sources: ["courtlistener"]
+      date_range: ["2015-01-01", "2023-12-31"]
+      statutes: ["securities_exchange_act", "investment_company_act"]
+
+  corpus_cleaner:
+    version: "v1.1.0"
+    config:
+      normalization_rules:
+        - "unicode_normalization"
+        - "whitespace_cleanup"
+        - "hyphenation_fixes"
+        - "case_normalization"
+
+  corpus_extractors:
+    version: "v1.3.1"
+    config:
+      quote_detection_threshold: 0.75
+      outcome_extraction_mode: "comprehensive"
+      speaker_attribution: true
+      evidence_linking: true
+
+  corpus_features:
+    version: "v1.4.2"
+    config:
+      default_version: "v2"
+      legal_bert_model: "nlpaueb/legal-bert-base-uncased"
+      interpretable_features: true
+      batch_size: 64
+
+  corpus_aggregator:
+    version: "v1.2.0"
+    config:
+      aggregation_thresholds: ["token_2500", "token_half", "complete_case"]
+      feature_config: "all"
+      position_features: true
+      statistical_aggregation: true
+
+  corpus_temporal_cv:
+    version: "v1.5.0"
+    config:
+      k_folds: 5
+      random_seed: 42
+      temporal_safety: true
+      evaluation_metrics: ["auc", "mcc", "ece", "brier"]
+      models: ["mlp", "lr_l2", "coral"]
+      identity_suppression: true
+
+pipeline:
+  input_dir: "data/paper/raw"
+  output_dir: "data/paper/processed"
+  temp_dir: "data/paper/temp"
+  log_level: "INFO"
+
+  # Paper-specific parameters
+  paper_params:
+    dataset_size: "full"
+    evaluation_mode: "temporal_cv"
+    reproduction_target: "table_3_main_results"
+
+  stages:
+    - name: "data_collection"
+      module: "corpus_api"
+      enabled: true
+      params:
+        courtlistener_batch_size: 1000
+
+    - name: "text_cleaning"
+      module: "corpus_cleaner"
+      enabled: true
+
+    - name: "extraction"
+      module: "corpus_extractors"
+      enabled: true
+      params:
+        min_quote_length: 10
+        max_quote_length: 1000
+
+    - name: "feature_engineering"
+      module: "corpus_features"
+      enabled: true
+      params:
+        use_gpu: true
+        cache_embeddings: true
+
+    - name: "aggregation"
+      module: "corpus_aggregator"
+      enabled: true
+      params:
+        case_deduplication: true
+        quality_filters: true
+
+    - name: "evaluation"
+      module: "corpus_temporal_cv"
+      enabled: true
+      params:
+        oof_test_ratio: 0.15
+        calibration: true
+        uncertainty_quantification: true

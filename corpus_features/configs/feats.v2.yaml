@@ -1,0 +1,96 @@
+# Feature extraction configuration v2 (class-based with embeddings)
+# This file controls the enhanced feature extraction pipeline with embeddings
+
+version: "v2"
+name: "embedding_based_features"
+
+extractors:
+  # Embedding features
+  embeddings:
+    enabled: true
+    legal_bert:
+      enabled: true
+      model_name: "nlpaueb/legal-bert-base-uncased"
+      max_length: 512
+      pooling_strategy: "cls"  # Options: cls, mean, max
+      layers: [-1, -2, -3, -4]  # Use last 4 layers
+
+    graph_embedder:
+      enabled: true
+      model_name: "graph_embedder_v1"
+      dimensions: 768
+      context_window: 5
+
+  # Interpretable features (v1 features)
+  interpretable:
+    enabled: true
+    inherit_from: "feats.v1.yaml"
+    additional_features:
+      - semantic_similarity
+      - contextual_relevance
+      - legal_domain_score
+
+  # Advanced features
+  advanced:
+    enabled: true
+    transformer_features:
+      - attention_weights
+      - token_importance
+      - syntactic_features
+
+    semantic_features:
+      - topic_modeling
+      - entity_recognition
+      - sentiment_context
+
+processing:
+  # Enhanced normalization
+  normalize: true
+  lowercase: false  # Preserve case for BERT
+  remove_punctuation: false
+  handle_unicode: true
+
+  # Advanced filtering
+  min_quote_length: 15
+  max_quote_length: 1000
+  quality_threshold: 0.7
+  remove_duplicates: true
+  deduplication_threshold: 0.95
+
+  # Performance optimization
+  batch_size: 32
+  use_gpu: true
+  mixed_precision: true
+  max_workers: 2
+
+output:
+  # Enhanced output format
+  format: "jsonl"
+  include_metadata: true
+  include_confidence: true
+  include_embeddings: true
+  include_interpretable: true
+
+  # Feature versioning
+  version: "v2"
+  schema_version: "2.0"
+
+  # Compression for large embeddings
+  compress_embeddings: true
+  compression_method: "pca"  # Options: pca, autoencoder, none
+
+validation:
+  # Enhanced quality checks
+  require_non_null: true
+  check_ranges: true
+  validate_schema: true
+  embedding_quality_check: true
+  outlier_detection: true
+
+caching:
+  # Model and feature caching
+  enabled: true
+  cache_dir: "~/.cache/corpus_features"
+  model_cache: true
+  feature_cache: true
+  max_cache_age_hours: 168  # 1 week
