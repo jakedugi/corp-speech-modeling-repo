@@ -1,5 +1,7 @@
 # Corporate Speech Modeling Repository
 
+!Work in Progress!
+
 Machine learning and modeling pipeline for corporate speech legal risk analysis.
 
 This repository contains the modeling-focused modules that handle:
